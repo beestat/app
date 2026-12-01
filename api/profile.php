@@ -619,6 +619,7 @@ class profile extends cora\crud {
             // - The calendar event changed
             // - The climate changed
             // - One of the other thermostats in this group turned on
+            // - The stage turned off or auxiliary heat turned on
             ($sample_type = 'heat_1') &&
             isset($begin_runtime['heat_1']) === true &&
             isset($previous_runtime) === true &&
@@ -626,7 +627,10 @@ class profile extends cora\crud {
               $current_runtime['outdoor_temperature'] !== $begin_runtime['heat_1']['outdoor_temperature'] ||
               $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['heat_1']['event_runtime_thermostat_text_id'] ||
               $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['heat_1']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false
+              $most_off === false ||
+              $heat_1_on_for === 0 ||
+              $current_runtime['auxiliary_heat_1'] > 0 ||
+              $current_runtime['auxiliary_heat_2'] > 0
             )
           ) ||
           (
@@ -636,6 +640,7 @@ class profile extends cora\crud {
             // - The calendar event changed
             // - The climate changed
             // - One of the other thermostats in this group turned on
+            // - The stage turned off or auxiliary heat turned on
             ($sample_type = 'heat_2') &&
             isset($begin_runtime['heat_2']) === true &&
             isset($previous_runtime) === true &&
@@ -643,7 +648,10 @@ class profile extends cora\crud {
               $current_runtime['outdoor_temperature'] !== $begin_runtime['heat_2']['outdoor_temperature'] ||
               $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['heat_2']['event_runtime_thermostat_text_id'] ||
               $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['heat_2']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false
+              $most_off === false ||
+              $heat_2_on_for === 0 ||
+              $current_runtime['auxiliary_heat_1'] > 0 ||
+              $current_runtime['auxiliary_heat_2'] > 0
             )
           ) ||
           (
@@ -653,6 +661,7 @@ class profile extends cora\crud {
             // - The calendar event changed
             // - The climate changed
             // - One of the other thermostats in this group turned on
+            // - The stage turned off
             ($sample_type = 'auxiliary_heat_1') &&
             isset($begin_runtime['auxiliary_heat_1']) === true &&
             isset($previous_runtime) === true &&
@@ -660,7 +669,8 @@ class profile extends cora\crud {
               $current_runtime['outdoor_temperature'] !== $begin_runtime['auxiliary_heat_1']['outdoor_temperature'] ||
               $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_1']['event_runtime_thermostat_text_id'] ||
               $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_1']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false
+              $most_off === false ||
+              $auxiliary_heat_1_on_for === 0
             )
           ) ||
           (
@@ -670,6 +680,7 @@ class profile extends cora\crud {
             // - The calendar event changed
             // - The climate changed
             // - One of the other thermostats in this group turned on
+            // - The stage turned off
             ($sample_type = 'auxiliary_heat_2') &&
             isset($begin_runtime['auxiliary_heat_2']) === true &&
             isset($previous_runtime) === true &&
@@ -677,7 +688,8 @@ class profile extends cora\crud {
               $current_runtime['outdoor_temperature'] !== $begin_runtime['auxiliary_heat_2']['outdoor_temperature'] ||
               $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_2']['event_runtime_thermostat_text_id'] ||
               $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_2']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false
+              $most_off === false ||
+              $auxiliary_heat_2_on_for === 0
             )
           ) ||
           (
@@ -687,6 +699,7 @@ class profile extends cora\crud {
             // - The calendar event changed
             // - The climate changed
             // - One of the other thermostats in this group turned on
+            // - The stage turned off
             ($sample_type = 'cool_1') &&
             isset($begin_runtime['cool_1']) === true &&
             isset($previous_runtime) === true &&
@@ -694,7 +707,8 @@ class profile extends cora\crud {
               $current_runtime['outdoor_temperature'] !== $begin_runtime['cool_1']['outdoor_temperature'] ||
               $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['cool_1']['event_runtime_thermostat_text_id'] ||
               $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['cool_1']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false
+              $most_off === false ||
+              $cool_1_on_for === 0
             )
           ) ||
           (
@@ -704,6 +718,7 @@ class profile extends cora\crud {
             // - The calendar event changed
             // - The climate changed
             // - One of the other thermostats in this group turned on
+            // - The stage turned off
             ($sample_type = 'cool_2') &&
             isset($begin_runtime['cool_2']) === true &&
             isset($previous_runtime) === true &&
@@ -711,7 +726,8 @@ class profile extends cora\crud {
               $current_runtime['outdoor_temperature'] !== $begin_runtime['cool_2']['outdoor_temperature'] ||
               $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['cool_2']['event_runtime_thermostat_text_id'] ||
               $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['cool_2']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false
+              $most_off === false ||
+              $cool_2_on_for === 0
             )
           ) ||
           (
