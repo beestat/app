@@ -611,220 +611,121 @@ class profile extends cora\crud {
         }
 
         // Look for changes which would trigger a sample to be gathered.
-        if(
-          (
-            // Heat 1
-            // Gather a "heat_1" delta for one of the following reasons.
-            // - The outdoor temperature changed
-            // - The calendar event changed
-            // - The climate changed
-            // - One of the other thermostats in this group turned on
-            // - The stage turned off or auxiliary heat turned on
-            ($sample_type = 'heat_1') &&
-            isset($begin_runtime['heat_1']) === true &&
-            isset($previous_runtime) === true &&
-            (
-              $current_runtime['outdoor_temperature'] !== $begin_runtime['heat_1']['outdoor_temperature'] ||
-              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['heat_1']['event_runtime_thermostat_text_id'] ||
-              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['heat_1']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false ||
-              $heat_1_on_for === 0 ||
-              $current_runtime['auxiliary_heat_1'] > 0 ||
-              $current_runtime['auxiliary_heat_2'] > 0
-            )
-          ) ||
-          (
-            // Heat 2
-            // Gather a "heat_2" delta for one of the following reasons.
-            // - The outdoor temperature changed
-            // - The calendar event changed
-            // - The climate changed
-            // - One of the other thermostats in this group turned on
-            // - The stage turned off or auxiliary heat turned on
-            ($sample_type = 'heat_2') &&
-            isset($begin_runtime['heat_2']) === true &&
-            isset($previous_runtime) === true &&
-            (
-              $current_runtime['outdoor_temperature'] !== $begin_runtime['heat_2']['outdoor_temperature'] ||
-              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['heat_2']['event_runtime_thermostat_text_id'] ||
-              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['heat_2']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false ||
-              $heat_2_on_for === 0 ||
-              $current_runtime['auxiliary_heat_1'] > 0 ||
-              $current_runtime['auxiliary_heat_2'] > 0
-            )
-          ) ||
-          (
-            // Auxiliary Heat 1
-            // Gather an "auxiliary_heat_1" delta for one of the following reasons.
-            // - The outdoor temperature changed
-            // - The calendar event changed
-            // - The climate changed
-            // - One of the other thermostats in this group turned on
-            // - The stage turned off
-            ($sample_type = 'auxiliary_heat_1') &&
-            isset($begin_runtime['auxiliary_heat_1']) === true &&
-            isset($previous_runtime) === true &&
-            (
-              $current_runtime['outdoor_temperature'] !== $begin_runtime['auxiliary_heat_1']['outdoor_temperature'] ||
-              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_1']['event_runtime_thermostat_text_id'] ||
-              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_1']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false ||
-              $auxiliary_heat_1_on_for === 0
-            )
-          ) ||
-          (
-            // Auxiliary Heat 2
-            // Gather an "auxiliary_heat_2" delta for one of the following reasons.
-            // - The outdoor temperature changed
-            // - The calendar event changed
-            // - The climate changed
-            // - One of the other thermostats in this group turned on
-            // - The stage turned off
-            ($sample_type = 'auxiliary_heat_2') &&
-            isset($begin_runtime['auxiliary_heat_2']) === true &&
-            isset($previous_runtime) === true &&
-            (
-              $current_runtime['outdoor_temperature'] !== $begin_runtime['auxiliary_heat_2']['outdoor_temperature'] ||
-              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_2']['event_runtime_thermostat_text_id'] ||
-              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['auxiliary_heat_2']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false ||
-              $auxiliary_heat_2_on_for === 0
-            )
-          ) ||
-          (
-            // Cool 1
-            // Gather a "cool_1" delta for one of the following reasons.
-            // - The outdoor temperature changed
-            // - The calendar event changed
-            // - The climate changed
-            // - One of the other thermostats in this group turned on
-            // - The stage turned off
-            ($sample_type = 'cool_1') &&
-            isset($begin_runtime['cool_1']) === true &&
-            isset($previous_runtime) === true &&
-            (
-              $current_runtime['outdoor_temperature'] !== $begin_runtime['cool_1']['outdoor_temperature'] ||
-              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['cool_1']['event_runtime_thermostat_text_id'] ||
-              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['cool_1']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false ||
-              $cool_1_on_for === 0
-            )
-          ) ||
-          (
-            // Cool 2
-            // Gather a "cool_2" delta for one of the following reasons.
-            // - The outdoor temperature changed
-            // - The calendar event changed
-            // - The climate changed
-            // - One of the other thermostats in this group turned on
-            // - The stage turned off
-            ($sample_type = 'cool_2') &&
-            isset($begin_runtime['cool_2']) === true &&
-            isset($previous_runtime) === true &&
-            (
-              $current_runtime['outdoor_temperature'] !== $begin_runtime['cool_2']['outdoor_temperature'] ||
-              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['cool_2']['event_runtime_thermostat_text_id'] ||
-              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['cool_2']['climate_runtime_thermostat_text_id'] ||
-              $most_off === false ||
-              $cool_2_on_for === 0
-            )
-          ) ||
-          (
-            // Resist
-            // Gather an "off" delta for one of the following reasons.
-            // - The outdoor temperature changed
-            // - The calendar event changed
-            // - The climate changed
-            // - The system turned back on after being off
-            ($sample_type = 'resist') &&
-            isset($begin_runtime['resist']) === true &&
-            isset($previous_runtime) === true &&
-            (
-              $current_runtime['outdoor_temperature'] !== $begin_runtime['resist']['outdoor_temperature'] ||
-              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime['resist']['event_runtime_thermostat_text_id'] ||
-              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime['resist']['climate_runtime_thermostat_text_id'] ||
-              $all_off === false
-            )
-          )
-        ) {
-          // By default the end sample is the previous sample (five minutes ago).
-          $offset = $five_minutes;
-
-          // If event_runtime_thermostat_text_id or climate_runtime_thermostat_text_id changes, need to ignore data
-          // from the previous 30 minutes as there are sensors changing during
-          // that time.
+        foreach([
+          'heat_1',
+          'heat_2',
+          'auxiliary_heat_1',
+          'auxiliary_heat_2',
+          'cool_1',
+          'cool_2',
+          'resist'
+        ] as $sample_type) {
           if(
+            isset($begin_runtime[$sample_type]) === false ||
+            isset($previous_runtime) === false
+          ) {
+            continue;
+          }
+
+          $should_gather = (
+            $current_runtime['outdoor_temperature'] !== $begin_runtime[$sample_type]['outdoor_temperature'] ||
             $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime[$sample_type]['event_runtime_thermostat_text_id'] ||
             $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime[$sample_type]['climate_runtime_thermostat_text_id']
-          ) {
-            $offset = $thirty_minutes;
-          } else {
-            // Start looking ahead into the next 30 minutes looking for changes
-            // to event_runtime_thermostat_text_id and climate_runtime_thermostat_text_id.
-            $lookahead = $five_minutes;
-            while($lookahead < $thirty_minutes) {
-              if(
-                isset($runtime[$current_timestamp + $lookahead]) === true &&
-                isset($runtime[$current_timestamp + $lookahead][$thermostat_id]) === true &&
-                (
-                  $runtime[$current_timestamp + $lookahead][$thermostat_id]['event_runtime_thermostat_text_id'] !== $current_runtime['event_runtime_thermostat_text_id'] ||
-                  $runtime[$current_timestamp + $lookahead][$thermostat_id]['climate_runtime_thermostat_text_id'] !== $current_runtime['climate_runtime_thermostat_text_id']
-                )
-              ) {
-                $offset = ($thirty_minutes - $lookahead);
-                break;
-              }
+          );
 
-              $lookahead += $five_minutes;
+          if($sample_type === 'resist') {
+            $should_gather = $should_gather || $all_off === false;
+          } else {
+            $should_gather = $should_gather ||
+              $most_off === false ||
+              $current_runtime[$sample_type] < $five_minutes;
+
+            if($sample_type === 'heat_1' || $sample_type === 'heat_2') {
+              $should_gather = $should_gather ||
+                $current_runtime['auxiliary_heat_1'] > 0 ||
+                $current_runtime['auxiliary_heat_2'] > 0;
             }
           }
 
-          // Now use the offset to set the proper end_runtime. This simply makes
-          // sure the data is present and then uses it. In the case where the
-          // desired data is missing, I *could* look back further but I'm not
-          // going to bother. It's pretty rare and adds some unwanted complexity
-          // to this.
-          if(
-            isset($runtime[$current_timestamp - $offset]) === true &&
-            isset($runtime[$current_timestamp - $offset][$thermostat_id]) === true &&
-            ($current_timestamp - $offset) > strtotime($begin_runtime[$sample_type]['timestamp'])
-          ) {
-            $end_runtime = $runtime[$current_timestamp - $offset][$thermostat_id];
-          } else {
-            $end_runtime = null;
-          }
+          if($should_gather === true) {
+            // By default the end sample is the previous sample (five minutes ago).
+            $offset = $five_minutes;
 
-          if($end_runtime !== null) {
-            $delta = $end_runtime['indoor_temperature'] - $begin_runtime[$sample_type]['indoor_temperature'];
-            $duration = strtotime($end_runtime['timestamp']) - strtotime($begin_runtime[$sample_type]['timestamp']);
+            // If event_runtime_thermostat_text_id or climate_runtime_thermostat_text_id changes, need to ignore data
+            // from the previous 30 minutes as there are sensors changing during
+            // that time.
+            if(
+              $current_runtime['event_runtime_thermostat_text_id'] !== $begin_runtime[$sample_type]['event_runtime_thermostat_text_id'] ||
+              $current_runtime['climate_runtime_thermostat_text_id'] !== $begin_runtime[$sample_type]['climate_runtime_thermostat_text_id']
+            ) {
+              $offset = $thirty_minutes;
+            } else {
+              // Start looking ahead into the next 30 minutes looking for changes
+              // to event_runtime_thermostat_text_id and climate_runtime_thermostat_text_id.
+              $lookahead = $five_minutes;
+              while($lookahead < $thirty_minutes) {
+                if(
+                  isset($runtime[$current_timestamp + $lookahead]) === true &&
+                  isset($runtime[$current_timestamp + $lookahead][$thermostat_id]) === true &&
+                  (
+                    $runtime[$current_timestamp + $lookahead][$thermostat_id]['event_runtime_thermostat_text_id'] !== $current_runtime['event_runtime_thermostat_text_id'] ||
+                    $runtime[$current_timestamp + $lookahead][$thermostat_id]['climate_runtime_thermostat_text_id'] !== $current_runtime['climate_runtime_thermostat_text_id']
+                  )
+                ) {
+                  $offset = ($thirty_minutes - $lookahead);
+                  break;
+                }
 
-            if($duration >= $minimum_sample_duration[$sample_type]) {
-              $sample = [
-                'type' => $sample_type,
-                'outdoor_temperature' => $begin_runtime[$sample_type]['outdoor_temperature'],
-                'delta' => $delta,
-                'duration' => $duration,
-                'delta_per_hour' => $delta / $duration * 3600
-              ];
-
-              if($debug === true) {
-                $debug_data['sample'] = json_encode(
-                  $sample +
-                  [
-                    'begin' => $begin_runtime[$sample_type]['timestamp'],
-                    'end' => $end_runtime['timestamp']
-                  ]
-                );
+                $lookahead += $five_minutes;
               }
-
-              $samples[] = $sample;
             }
-          }
 
-          // If in this block of code a change in runtime was detected, so
-          // update $begin_runtime[$sample_type] to the current runtime.
-          $begin_runtime[$sample_type] = $current_runtime;
+            // Now use the offset to set the proper end_runtime. This simply makes
+            // sure the data is present and then uses it. In the case where the
+            // desired data is missing, I *could* look back further but I'm not
+            // going to bother. It's pretty rare and adds some unwanted complexity
+            // to this.
+            if(
+              isset($runtime[$current_timestamp - $offset]) === true &&
+              isset($runtime[$current_timestamp - $offset][$thermostat_id]) === true &&
+              ($current_timestamp - $offset) > strtotime($begin_runtime[$sample_type]['timestamp'])
+            ) {
+              $end_runtime = $runtime[$current_timestamp - $offset][$thermostat_id];
+            } else {
+              $end_runtime = null;
+            }
+
+            if($end_runtime !== null) {
+              $delta = $end_runtime['indoor_temperature'] - $begin_runtime[$sample_type]['indoor_temperature'];
+              $duration = strtotime($end_runtime['timestamp']) - strtotime($begin_runtime[$sample_type]['timestamp']);
+
+              if($duration >= $minimum_sample_duration[$sample_type]) {
+                $sample = [
+                  'type' => $sample_type,
+                  'outdoor_temperature' => $begin_runtime[$sample_type]['outdoor_temperature'],
+                  'delta' => $delta,
+                  'duration' => $duration,
+                  'delta_per_hour' => $delta / $duration * 3600
+                ];
+
+                if($debug === true) {
+                  $debug_data['sample'] = json_encode(
+                    $sample +
+                    [
+                      'begin' => $begin_runtime[$sample_type]['timestamp'],
+                      'end' => $end_runtime['timestamp']
+                    ]
+                  );
+                }
+
+                $samples[] = $sample;
+              }
+            }
+
+            // If in this block of code a change in runtime was detected, so
+            // update $begin_runtime[$sample_type] to the current runtime.
+            $begin_runtime[$sample_type] = $current_runtime;
+          }
         }
 
         if($debug === true && isset($previous_runtime) === true) {
@@ -843,6 +744,7 @@ class profile extends cora\crud {
       // unset it if so.
       if(
         $heat_1_on_for === 0 ||
+        $current_runtime['heat_1'] < $five_minutes ||
         $current_runtime['outdoor_temperature'] === null ||
         $current_runtime['indoor_temperature'] === null ||
         $current_runtime['auxiliary_heat_1'] > 0 ||
@@ -852,6 +754,7 @@ class profile extends cora\crud {
       }
       if(
         $heat_2_on_for === 0 ||
+        $current_runtime['heat_2'] < $five_minutes ||
         $current_runtime['outdoor_temperature'] === null ||
         $current_runtime['indoor_temperature'] === null ||
         $current_runtime['auxiliary_heat_1'] > 0 ||
@@ -861,6 +764,7 @@ class profile extends cora\crud {
       }
       if(
         $auxiliary_heat_1_on_for === 0 ||
+        $current_runtime['auxiliary_heat_1'] < $five_minutes ||
         $current_runtime['outdoor_temperature'] === null ||
         $current_runtime['indoor_temperature'] === null
       ) {
@@ -868,6 +772,7 @@ class profile extends cora\crud {
       }
       if(
         $auxiliary_heat_2_on_for === 0 ||
+        $current_runtime['auxiliary_heat_2'] < $five_minutes ||
         $current_runtime['outdoor_temperature'] === null ||
         $current_runtime['indoor_temperature'] === null
       ) {
@@ -875,6 +780,7 @@ class profile extends cora\crud {
       }
       if(
         $cool_1_on_for === 0 ||
+        $current_runtime['cool_1'] < $five_minutes ||
         $current_runtime['outdoor_temperature'] === null ||
         $current_runtime['indoor_temperature'] === null
       ) {
@@ -882,6 +788,7 @@ class profile extends cora\crud {
       }
       if(
         $cool_2_on_for === 0 ||
+        $current_runtime['cool_2'] < $five_minutes ||
         $current_runtime['outdoor_temperature'] === null ||
         $current_runtime['indoor_temperature'] === null
       ) {
