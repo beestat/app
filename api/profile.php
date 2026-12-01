@@ -59,12 +59,12 @@ class profile extends cora\crud {
      * calendar event changes.
      */
     $minimum_sample_duration = [
-      'heat_1' => 600,
-      'heat_2' => 600,
-      'auxiliary_heat_1' => 600,
-      'auxiliary_heat_2' => 600,
-      'cool_1' => 600,
-      'cool_2' => 600,
+      'heat_1' => 300,
+      'heat_2' => 300,
+      'auxiliary_heat_1' => 300,
+      'auxiliary_heat_2' => 300,
+      'cool_1' => 300,
+      'cool_2' => 300,
       'resist' => 1800
     ];
 
