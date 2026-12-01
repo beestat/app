@@ -59,12 +59,12 @@ class profile extends cora\crud {
      * calendar event changes.
      */
     $minimum_sample_duration = [
-      'heat_1' => 300,
-      'heat_2' => 300,
-      'auxiliary_heat_1' => 300,
-      'auxiliary_heat_2' => 300,
-      'cool_1' => 300,
-      'cool_2' => 300,
+      'heat_1' => 600,
+      'heat_2' => 600,
+      'auxiliary_heat_1' => 600,
+      'auxiliary_heat_2' => 600,
+      'cool_1' => 600,
+      'cool_2' => 600,
       'resist' => 1800
     ];
 
@@ -611,6 +611,7 @@ class profile extends cora\crud {
         }
 
         // Look for changes which would trigger a sample to be gathered.
+        $debug_samples = [];
         foreach([
           'heat_1',
           'heat_2',
@@ -709,13 +710,10 @@ class profile extends cora\crud {
                 ];
 
                 if($debug === true) {
-                  $debug_data['sample'] = json_encode(
-                    $sample +
-                    [
-                      'begin' => $begin_runtime[$sample_type]['timestamp'],
-                      'end' => $end_runtime['timestamp']
-                    ]
-                  );
+                  $debug_samples[] = $sample + [
+                    'begin' => $begin_runtime[$sample_type]['timestamp'],
+                    'end' => $end_runtime['timestamp']
+                  ];
                 }
 
                 $samples[] = $sample;
@@ -726,6 +724,12 @@ class profile extends cora\crud {
             // update $begin_runtime[$sample_type] to the current runtime.
             $begin_runtime[$sample_type] = $current_runtime;
           }
+        }
+
+        if($debug === true && count($debug_samples) > 0) {
+          $debug_data['sample'] = json_encode(
+            count($debug_samples) === 1 ? $debug_samples[0] : $debug_samples
+          );
         }
 
         if($debug === true && isset($previous_runtime) === true) {
