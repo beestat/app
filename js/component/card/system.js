@@ -16,7 +16,8 @@ beestat.component.card.system = function(thermostat_id) {
   beestat.dispatcher.addEventListener(
     [
       'cache.thermostat',
-      'cache.ecobee_thermostat'
+      'cache.ecobee_thermostat',
+      'setting.units.humidity_display'
     ],
     change_function
   );
@@ -77,6 +78,33 @@ beestat.component.card.system.prototype.decorate_circle_ = function(parent) {
     .innerHTML('.' + temperature_fractional);
   temperature_container.appendChild(temperature_fractional_container);
 
+  var humidity_display = beestat.setting('units.humidity_display');
+
+  var humidity_label = 'Humidity';
+  var humidity_text = thermostat.humidity + '%';
+
+  if (humidity_display === 'dew_point') {
+    var indoor_temp_c = beestat.temperature({
+      'temperature': thermostat.temperature,
+      'input_temperature_unit': '°F',
+      'output_temperature_unit': '°C',
+      'round': 4
+    });
+    var indoor_dew_point_c = beestat.temperature.calculateDewPointC(
+      indoor_temp_c,
+      thermostat.humidity
+    );
+    var indoor_dew_point = beestat.temperature({
+      'temperature': indoor_dew_point_c,
+      'input_temperature_unit': '°C',
+      'round': 0,
+      'units': true
+    });
+
+    humidity_label = 'Dew Point';
+    humidity_text = (indoor_dew_point === null) ? '—' : indoor_dew_point;
+  }
+
   var humidity_container = $.createElement('div')
     .style({
       'display': 'inline-flex',
@@ -84,12 +112,12 @@ beestat.component.card.system.prototype.decorate_circle_ = function(parent) {
     });
   circle.appendChild(humidity_container);
 
-  (new beestat.component.icon('water_percent', 'Humidity')
+  (new beestat.component.icon('water_percent', humidity_label)
     .set_size(24)
   ).render(humidity_container);
 
   humidity_container.appendChild(
-    $.createElement('span').innerHTML(thermostat.humidity + '%')
+    $.createElement('span').innerHTML(humidity_text)
   );
 };
 
@@ -145,6 +173,39 @@ beestat.component.card.system.prototype.decorate_weather_ = function(parent) {
     }));
   temperature_container.appendChild(temperature_whole_container);
 
+  var humidity_display = beestat.setting('units.humidity_display');
+
+  var humidity_label;
+  var humidity_text;
+
+  if (humidity_display === 'dew_point') {
+    var raw_outdoor_dew_point = (
+      thermostat.weather !== null &&
+      thermostat.weather !== undefined
+    )
+      ? thermostat.weather.dew_point
+      : null;
+
+    var outdoor_dew_point = (
+      raw_outdoor_dew_point !== null &&
+      raw_outdoor_dew_point !== undefined &&
+      Number.isFinite(raw_outdoor_dew_point) === true
+    )
+      ? beestat.temperature({
+        'temperature': raw_outdoor_dew_point,
+        'input_temperature_unit': '°F',
+        'round': 0,
+        'units': true
+      })
+      : null;
+
+    humidity_label = 'Dew Point';
+    humidity_text = (outdoor_dew_point === null) ? '—' : outdoor_dew_point;
+  } else {
+    humidity_label = 'Humidity';
+    humidity_text = thermostat.weather.humidity_relative + '%';
+  }
+
   var humidity_container = $.createElement('div')
     .style({
       'display': 'inline-flex',
@@ -152,13 +213,13 @@ beestat.component.card.system.prototype.decorate_weather_ = function(parent) {
     });
   circle.appendChild(humidity_container);
 
-  (new beestat.component.icon('water_percent', 'Humidity')
+  (new beestat.component.icon('water_percent', humidity_label)
     .set_size(16)
   ).render(humidity_container);
 
   humidity_container.appendChild(
     $.createElement('span')
-      .innerHTML(thermostat.weather.humidity_relative + '%')
+      .innerHTML(humidity_text)
       .style({
         'font-size': '10px'
       })

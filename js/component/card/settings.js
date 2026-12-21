@@ -140,6 +140,41 @@ beestat.component.card.settings.prototype.decorate_contents_ = function(parent) 
     });
   });
 
+  // Humidity Display
+  parent.appendChild(
+    $.createElement('p')
+      .innerText('Humidity Display')
+  );
+
+  const humidity_display_radio_group = new beestat.component.radio_group()
+    .set_arrangement('horizontal');
+  [
+    {
+      'label': 'RH',
+      'value': 'rh'
+    },
+    {
+      'label': 'Dew Point',
+      'value': 'dew_point'
+    }
+  ].forEach(function(option) {
+    humidity_display_radio_group.add_radio(
+      new beestat.component.input.radio()
+        .set_label(option.label)
+        .set_value(option.value)
+        .set_checked(beestat.setting('units.humidity_display') === option.value)
+    );
+  });
+
+  humidity_display_radio_group.addEventListener('change', function() {
+    beestat.setting(
+      'units.humidity_display',
+      humidity_display_radio_group.get_value()
+    );
+  });
+
+  humidity_display_radio_group.render(parent);
+
   /**
    * Thermosat Summary
    */
