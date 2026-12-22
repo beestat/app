@@ -16,8 +16,7 @@ beestat.component.card.system = function(thermostat_id) {
   beestat.dispatcher.addEventListener(
     [
       'cache.thermostat',
-      'cache.ecobee_thermostat',
-      'setting.units.humidity_display'
+      'cache.ecobee_thermostat'
     ],
     change_function
   );
@@ -78,31 +77,22 @@ beestat.component.card.system.prototype.decorate_circle_ = function(parent) {
     .innerHTML('.' + temperature_fractional);
   temperature_container.appendChild(temperature_fractional_container);
 
-  var humidity_display = beestat.setting('units.humidity_display');
-
-  var humidity_label = 'Humidity';
-  var humidity_text = thermostat.humidity + '%';
-
-  if (humidity_display === 'dew_point') {
-    var indoor_temp_c = beestat.temperature({
-      'temperature': thermostat.temperature,
-      'input_temperature_unit': '°F',
-      'output_temperature_unit': '°C',
-      'round': 4
-    });
-    var indoor_dew_point_c = beestat.temperature.calculateDewPointC(
-      indoor_temp_c,
-      thermostat.humidity
-    );
-    var indoor_dew_point = beestat.temperature({
-      'temperature': indoor_dew_point_c,
-      'input_temperature_unit': '°C',
+  var humidity_label;
+  var humidity_text;
+  if (beestat.setting('units.humidity_measure') === 'dew_point') {
+    var dew_point = beestat.temperature({
       'round': 0,
-      'units': true
+      'units': true,
+      'temperature': beestat.temperature.get_dew_point(
+        thermostat.temperature,
+        thermostat.humidity
+      )
     });
-
     humidity_label = 'Dew Point';
-    humidity_text = (indoor_dew_point === null) ? '—' : indoor_dew_point;
+    humidity_text = dew_point === null ? '—' : dew_point;
+  } else {
+    humidity_label = 'Humidity';
+    humidity_text = thermostat.humidity + '%';
   }
 
   var humidity_container = $.createElement('div')
@@ -173,34 +163,16 @@ beestat.component.card.system.prototype.decorate_weather_ = function(parent) {
     }));
   temperature_container.appendChild(temperature_whole_container);
 
-  var humidity_display = beestat.setting('units.humidity_display');
-
   var humidity_label;
   var humidity_text;
-
-  if (humidity_display === 'dew_point') {
-    var raw_outdoor_dew_point = (
-      thermostat.weather !== null &&
-      thermostat.weather !== undefined
-    )
-      ? thermostat.weather.dew_point
-      : null;
-
-    var outdoor_dew_point = (
-      raw_outdoor_dew_point !== null &&
-      raw_outdoor_dew_point !== undefined &&
-      Number.isFinite(raw_outdoor_dew_point) === true
-    )
-      ? beestat.temperature({
-        'temperature': raw_outdoor_dew_point,
-        'input_temperature_unit': '°F',
-        'round': 0,
-        'units': true
-      })
-      : null;
-
+  if (beestat.setting('units.humidity_measure') === 'dew_point') {
+    var dew_point = beestat.temperature({
+      'round': 0,
+      'units': true,
+      'temperature': thermostat.weather.dew_point
+    });
     humidity_label = 'Dew Point';
-    humidity_text = (outdoor_dew_point === null) ? '—' : outdoor_dew_point;
+    humidity_text = dew_point === null ? '—' : dew_point;
   } else {
     humidity_label = 'Humidity';
     humidity_text = thermostat.weather.humidity_relative + '%';

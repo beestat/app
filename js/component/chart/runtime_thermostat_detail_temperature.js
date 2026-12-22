@@ -39,6 +39,25 @@ beestat.component.chart.runtime_thermostat_detail_temperature.prototype.get_opti
 };
 
 /**
+ * Get the humidity series to display based on the humidity measure setting.
+ *
+ * @return {Array} The indoor and outdoor series codes.
+ */
+beestat.component.chart.runtime_thermostat_detail_temperature.prototype.get_humidity_series_codes_ = function() {
+  if (beestat.setting('units.humidity_measure') === 'dew_point') {
+    return [
+      'indoor_dew_point',
+      'outdoor_dew_point'
+    ];
+  }
+
+  return [
+    'indoor_humidity',
+    'outdoor_humidity'
+  ];
+};
+
+/**
  * Override for get_options_series_.
  *
  * @return {Array} All of the series to display on the chart.
@@ -86,20 +105,17 @@ beestat.component.chart.runtime_thermostat_detail_temperature.prototype.get_opti
     }
   });
 
-  // Indoor/Outdoor Humidity
-  [
-    'indoor_humidity',
-    'outdoor_humidity'
-  ].forEach(function(series_code) {
+  // Indoor/Outdoor Humidity. Dew point is a temperature so it uses that axis.
+  this.get_humidity_series_codes_().forEach(function(series_code) {
     if (self.data_.metadata.series[series_code].active === true) {
       series.push({
         'name': series_code,
         'data': self.data_.series[series_code],
         'color': beestat.series[series_code].color,
-        'yAxis': 1,
+        'yAxis': series_code.includes('dew_point') === true ? 0 : 1,
         'type': 'spline',
-        'dashStyle': (series_code === 'indoor_humidity') ? 'Solid' : 'ShortDash',
-        'lineWidth': (series_code === 'indoor_humidity') ? 2 : 1,
+        'dashStyle': series_code.includes('indoor') === true ? 'Solid' : 'ShortDash',
+        'lineWidth': series_code.includes('indoor') === true ? 2 : 1,
         'visible': false
       });
     }
@@ -197,10 +213,8 @@ beestat.component.chart.runtime_thermostat_detail_temperature.prototype.get_opti
       'indoor_temperature',
       'outdoor_temperature',
       'setpoint_heat',
-      'setpoint_cool',
-      'indoor_humidity',
-      'outdoor_humidity'
-    ].forEach(function(series_code) {
+      'setpoint_cool'
+    ].concat(self.get_humidity_series_codes_()).forEach(function(series_code) {
       if (
         self.data_.metadata.series[series_code].data[x.valueOf()] !== undefined
       ) {
@@ -288,6 +302,7 @@ beestat.component.chart.runtime_thermostat_detail_temperature.prototype.get_opti
 
       if (
         point.series_code.includes('temperature') === true ||
+        point.series_code.includes('dew_point') === true ||
         point.series_code.includes('setpoint') === true
       ) {
         group = 'data';

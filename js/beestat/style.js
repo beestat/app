@@ -209,6 +209,16 @@ beestat.series.outdoor_humidity = {
   'color': beestat.style.color.bluegreen.base
 };
 
+beestat.series.indoor_dew_point = {
+  'name': 'Indoor Dew Point',
+  'color': beestat.style.color.bluegreen.base
+};
+
+beestat.series.outdoor_dew_point = {
+  'name': 'Outdoor Dew Point',
+  'color': beestat.style.color.bluegreen.base
+};
+
 beestat.series.setpoint_heat = {
   'name': 'Heat Setpoint',
   'color': beestat.style.color.orange.light

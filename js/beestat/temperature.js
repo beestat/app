@@ -15,7 +15,7 @@
  *
  * @return {string} The formatted temperature.
  */
-beestat.temperature = function (args) {
+beestat.temperature = function(args) {
   // Allow passing a single argument of temperature for convenience.
   if (typeof args !== 'object' || args === null) {
     args = {
@@ -86,28 +86,31 @@ beestat.temperature = function (args) {
 };
 
 /**
- * Calculate dew point in Celsius from temperature in Celsius and relative
- * humidity using the Magnus-Tetens formula.
+ * Get the dew point from temperature and relative humidity using the
+ * Magnus-Tetens formula.
  *
- * @param {number} tempC Temperature in Celsius.
- * @param {number} rh Relative humidity percentage (0 < rh <= 100).
+ * @param {number} temperature Temperature in °F.
+ * @param {number} humidity Relative humidity percentage.
  *
- * @return {number|null} Dew point in Celsius, or null if inputs are invalid.
+ * @return {number|null} Dew point in °F, or null if it can't be calculated.
  */
-beestat.temperature.calculateDewPointC = function (tempC, rh) {
+beestat.temperature.get_dew_point = function(temperature, humidity) {
   if (
-    Number.isFinite(tempC) === false ||
-    Number.isFinite(rh) === false ||
-    rh <= 0 ||
-    rh > 100
+    Number.isFinite(temperature) !== true ||
+    Number.isFinite(humidity) !== true ||
+    humidity <= 0 ||
+    humidity > 100
   ) {
     return null;
   }
 
-  var a = 17.625;
-  var b = 243.04;
-  var alpha = Math.log(rh / 100) + ((a * tempC) / (b + tempC));
-  var dew_point_c = (b * alpha) / (a - alpha);
+  // The formula constants are for Celsius.
+  const a = 17.625;
+  const b = 243.04;
+  const temperature_c = (temperature - 32) * (5 / 9);
+  const alpha = Math.log(humidity / 100) +
+    ((a * temperature_c) / (b + temperature_c));
+  const dew_point_c = (b * alpha) / (a - alpha);
 
-  return Number.isFinite(dew_point_c) ? dew_point_c : null;
+  return (dew_point_c * (9 / 5)) + 32;
 };

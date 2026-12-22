@@ -71,6 +71,8 @@ beestat.runtime_thermostat.get_data = function(thermostat_id, range, key) {
     'indoor_temperature',
     'indoor_humidity',
     'outdoor_humidity',
+    'indoor_dew_point',
+    'outdoor_dew_point',
     'setpoint_heat',
     'setpoint_cool',
     'compressor_heat_1',
@@ -223,6 +225,45 @@ beestat.runtime_thermostat.get_data = function(thermostat_id, range, key) {
       data.metadata.series.indoor_temperature.data[current_m.valueOf()] =
         indoor_temperature;
       data.metadata.series.indoor_temperature.active = true;
+
+      /**
+       * Indoor/Outdoor dew point. Outdoor uses the moving average to match
+       * outdoor temp/humidity.
+       */
+      var indoor_dew_point = beestat.temperature(
+        beestat.temperature.get_dew_point(
+          runtime_thermostat.indoor_temperature,
+          runtime_thermostat.indoor_humidity
+        )
+      );
+      data.series.indoor_dew_point.push(indoor_dew_point);
+      if (indoor_dew_point !== null) {
+        data.metadata.series.indoor_dew_point.data[current_m.valueOf()] =
+          indoor_dew_point;
+        data.metadata.series.indoor_dew_point.active = true;
+      }
+
+      var outdoor_dew_point = beestat.temperature(
+        beestat.temperature.get_dew_point(
+          runtime_thermostat.outdoor_temperature,
+          runtime_thermostat.outdoor_humidity
+        )
+      );
+      if (outdoor_dew_point === null) {
+        data.series.outdoor_dew_point.push(null);
+      } else {
+        data.series.outdoor_dew_point.push(
+          beestat.temperature(
+            beestat.temperature.get_dew_point(
+              beestat.runtime_thermostat.get_average_(moving, 'outdoor_temperature'),
+              outdoor_humidity_moving
+            )
+          )
+        );
+        data.metadata.series.outdoor_dew_point.data[current_m.valueOf()] =
+          outdoor_dew_point;
+        data.metadata.series.outdoor_dew_point.active = true;
+      }
 
       /**
        * Add setpoints, but only when relevant. For example: Only show the
@@ -592,6 +633,8 @@ beestat.runtime_thermostat.get_data = function(thermostat_id, range, key) {
       data.series.outdoor_temperature.push(null);
       data.series.indoor_humidity.push(null);
       data.series.outdoor_humidity.push(null);
+      data.series.indoor_dew_point.push(null);
+      data.series.outdoor_dew_point.push(null);
       data.series.setpoint_heat.push(null);
       data.series.setpoint_cool.push(null);
       data.series.fan.push(null);
