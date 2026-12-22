@@ -84,3 +84,33 @@ beestat.temperature = function(args) {
 
   return temperature;
 };
+
+/**
+ * Get the dew point from temperature and relative humidity using the
+ * Magnus-Tetens formula.
+ *
+ * @param {number} temperature Temperature in °F.
+ * @param {number} humidity Relative humidity percentage.
+ *
+ * @return {number|null} Dew point in °F, or null if it can't be calculated.
+ */
+beestat.temperature.get_dew_point = function(temperature, humidity) {
+  if (
+    Number.isFinite(temperature) !== true ||
+    Number.isFinite(humidity) !== true ||
+    humidity <= 0 ||
+    humidity > 100
+  ) {
+    return null;
+  }
+
+  // The formula constants are for Celsius.
+  const a = 17.625;
+  const b = 243.04;
+  const temperature_c = (temperature - 32) * (5 / 9);
+  const alpha = Math.log(humidity / 100) +
+    ((a * temperature_c) / (b + temperature_c));
+  const dew_point_c = (b * alpha) / (a - alpha);
+
+  return (dew_point_c * (9 / 5)) + 32;
+};
